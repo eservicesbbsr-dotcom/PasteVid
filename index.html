@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827"><title>PasteVid — Video Downloader</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 0%,#dff8ee 0,transparent 32%),#f4f7fb}
+header{height:72px;display:flex;align-items:center;justify-content:space-between;max-width:1100px;margin:auto;padding:0 22px}
+.brand{font-size:22px;font-weight:850;letter-spacing:-.8px;color:#111827}.brand span{color:#10a879}
+.pill{font-size:12px;font-weight:700;color:#087b59;background:#dcfce9;border:1px solid #b9f0d1;padding:7px 11px;border-radius:30px}
+main{max-width:850px;margin:50px auto;padding:0 20px 55px}.hero{text-align:center;margin-bottom:28px}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.7px;color:#07835d;font-weight:800}
+h1{font-size:clamp(34px,6vw,54px);letter-spacing:-2px;line-height:1.05;margin:12px 0;color:#101827}
+.sub{color:#647084;line-height:1.65;max-width:600px;margin:0 auto}
+.panel{background:#fff;border:1px solid #e3e9f0;border-radius:22px;padding:25px;box-shadow:0 18px 50px #1d35570d}
+label{display:block;font-size:13px;font-weight:750;margin:0 0 9px}.inputrow{display:flex;gap:10px}
+input{min-width:0;flex:1;border:1px solid #d8e0e9;border-radius:12px;padding:16px;font-size:15px;outline:none}
+input:focus{border-color:#10a879;box-shadow:0 0 0 3px #10a87920}
+button{border:0;border-radius:12px;padding:0 22px;background:#0e9f6e;color:white;font-weight:800;font-size:14px;cursor:pointer}
+button:hover{background:#087f59}button:disabled{opacity:.55;cursor:wait}
+.hint{font-size:12px;color:#788397;margin:10px 2px 0}.platforms{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.platform{font-size:12px;padding:8px 11px;border:1px solid #e1e7ee;border-radius:30px;color:#596579;background:#fbfcfd}
+.result{display:none;margin-top:18px;border:1px solid #dce9e3;border-radius:16px;padding:17px;background:#f7fcf9}
+.result.show{display:block}.status{font-weight:800;margin-bottom:7px}.message{font-size:13px;color:#5c6879;line-height:1.55}
+video{width:100%;max-height:330px;background:#111;border-radius:12px;margin-top:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.actions a{display:inline-block;text-decoration:none;background:#0e9f6e;color:white;padding:12px 16px;border-radius:10px;font-size:13px;font-weight:800}.actions a.secondary{background:#e8f4ee;color:#087b59}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.feature{background:#fff;border:1px solid #e6ebf1;border-radius:15px;padding:16px}.feature b{display:block;font-size:13px;margin:7px 0}.feature p{font-size:12px;color:#778295;line-height:1.5;margin:0}
+footer{text-align:center;color:#8791a0;font-size:11px;line-height:1.6;margin-top:28px}
+@media(max-width:600px){main{margin:30px auto}.panel{padding:18px}.inputrow{flex-direction:column}button{padding:15px}.features{grid-template-columns:1fr}.hero h1{letter-spacing:-1.3px}}
+</style></head>
+<body>
+<header><div class="brand">Paste<span>Vid</span></div><div class="pill">BACKEND CONNECTED · v2</div></header>
+<main>
+<section class="hero"><div class="eyebrow">Simple video saving</div><h1>Paste a link.<br>Get your video.</h1>
+<p class="sub">Check direct video links and save content you own or have permission to download.</p></section>
+<section class="panel">
+<label for="url">Paste video URL</label><div class="inputrow">
+<input id="url" type="url" placeholder="https://example.com/video.mp4" autocomplete="url">
+<button id="go">Check link</button></div>
+<p class="hint">PasteVid checks direct MP4, WebM, OGG, MOV and M4V URL formats. Your browser then attempts playback/download; host permissions and CORS settings may affect it.</p>
+<div class="platforms"><span class="platform">Direct links · available</span><span class="platform">YouTube · not integrated</span><span class="platform">Facebook · not integrated</span><span class="platform">Instagram · not integrated</span><span class="platform">X · not integrated</span><span class="platform">TikTok · not integrated</span><span class="platform">Other sites · limited</span></div>
+<div class="result" id="result" role="status" aria-live="polite"><div class="status" id="status"></div><div class="message" id="message"></div><div id="preview"></div><div class="actions" id="actions"></div></div>
+</section>
+<section class="features">
+<div class="feature"><div>🔗</div><b>Backend validation</b><p>Checks the submitted URL format through the PasteVid API.</p></div>
+<div class="feature"><div>▶️</div><b>Video preview</b><p>Preview supported direct video files before saving them.</p></div>
+<div class="feature"><div>📱</div><b>Mobile friendly</b><p>Responsive layout for phones, tablets and desktop screens.</p></div>
+</section>
+<footer>Use PasteVid only for content you own or are authorized to download. Social-platform integrations must use permitted official APIs or download features. PasteVid does not bypass DRM, authentication, private-content restrictions or access controls.</footer>
+</main>
+<script>
+const input=document.getElementById('url'),go=document.getElementById('go'),result=document.getElementById('result');
+const statusEl=document.getElementById('status'),message=document.getElementById('message'),preview=document.getElementById('preview'),actions=document.getElementById('actions');
+function show(t,m){result.classList.add('show');statusEl.textContent=t;message.textContent=m;preview.innerHTML='';actions.innerHTML='';}
+function action(url,label,secondary=false){const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener';if(secondary)a.className='secondary';actions.appendChild(a);}
+async function inspect(){
+ const raw=input.value.trim();if(!raw){show('Paste a link first','Enter a complete video URL to continue.');return;}
+ go.disabled=true;go.textContent='Checking…';show('Checking link','Contacting the PasteVid backend…');
+ try{
+  const response=await fetch('/api/inspect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:raw})});
+  const data=await response.json();
+  if(!response.ok){show('Unable to process this link',data.error||data.guidance||'Please check the URL and try again.');if(data.guidance)message.textContent+=' '+data.guidance;return;}
+  if(data.type==='direct-video'){
+   show('Direct video link recognized',data.message+' Only download content you have permission to save.');
+   const v=document.createElement('video');v.controls=true;v.preload='metadata';v.src=raw;preview.appendChild(v);
+   action(raw,'Open video link',true);
+   const d=document.createElement('a');d.href=raw;d.textContent='Download video';d.download=data.filename||'';d.rel='noopener';actions.appendChild(d);
+   v.addEventListener('error',()=>{message.textContent='The host blocked preview playback. Try opening the original link; browser downloads may also be restricted by the host.';});
+  }else{show('Webpage link detected',data.guidance||data.error||'This version supports direct media URLs only.');action(raw,'Open original page',true);}
+ }catch(e){show('Backend connection failed','The API could not be reached. Run the Node server or check your deployment.');}
+ finally{go.disabled=false;go.textContent='Check link';}
+}
+go.addEventListener('click',inspect);input.addEventListener('keydown',e=>{if(e.key==='Enter')inspect();});
+</script></body></html>
